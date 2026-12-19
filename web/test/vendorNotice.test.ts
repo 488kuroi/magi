@@ -40,7 +40,7 @@ test('a vendor the error does not name is never invented', () => {
   assert.ok(vendorNotice('BALTHASAR', 'OpenAI: 429 rate_limit_exceeded').startsWith('OpenAI: '))
 })
 test('never shows a key or a secret', () => {
-  const t = 'Turn ended: error · bad request with key sk-ant-api03-AbCdEfGhIjKlMnOpQrStUvWxYz0123456789 and Bearer abcdefghijklmnop1234 and AIzaSyA1234567890abcdefghijklmnopqrs'
+  const t = 'Turn ended: error · bad request with key sk-ant-api03-FAKE-NOT-A-REAL-KEY-0123456789abcdef and Bearer abcdefghijklmnop1234 and AIzaSyA1234567890abcdefghijklmnopqrs'
   const n = vendorNotice('MELCHIOR', t)
   assert.ok(!n.includes('sk-ant'), n)
   assert.ok(!n.includes('abcdefghijklmnop1234'), n)
