@@ -99,6 +99,17 @@ You can change your display name, password and language in **Profile**.
 - Tested end to end on macOS. Linux and Windows hosts are not tested yet.
 - Each Magus calls its vendor's API with your keys: a turn costs three agents' calls plus the merge and the Synthesizer.
 
+## Contributing
+
+MAGI is still growing, and contributions are welcome: bug reports, ideas, documentation and code.
+
+- **Issues:** open one for a bug (what you did, what you expected, what happened, your OS) or to propose an idea before a large change.
+- **Pull requests:** keep each one focused on one change and explain why it is needed. Add or update the tests it touches.
+- **Tests:** the server tests need the Postgres container described in [`server/README.md`](server/README.md) (`cd server && npm test`); the web tests run with `cd web && npx tsc -b && node --test test/*.test.ts`. [`docker/README.md`](docker/README.md) explains the full container check.
+- **Keys:** never put a real API key in an issue, a pull request or a test. Use obviously fake values.
+
+By contributing you agree that your contribution is released under the MIT license.
+
 ## Changelog
 
 See [`CHANGELOG.md`](CHANGELOG.md).
