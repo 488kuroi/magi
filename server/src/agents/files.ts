@@ -123,6 +123,8 @@ export function whereYouWork(ports: ServicePorts): string {
           'MAGI starts a declared service itself, also when no Magus changed a file; until MAGI reports it running its address is not live: never give it as live, say that MAGI starts it.',
           'If magi_open_port is refused in a three-Magi turn, declare the service and stop trying other ways to start it or open a port.',
           "An API meant for the user's own front-end must allow cross-origin calls (CORS) from http://localhost:* and http://127.0.0.1:*.",
+          // 2026-12-19 (Conversation 761d0a5a): a service declared with python3 failed, the image has no Python.
+          ...(outside ? [] : ['A declared service runs in the container, which has Node.js and npm but no Python: start it with Node (for static files, npx --yes serve -l tcp://$HOST:$PORT).']),
           `Never use the service ports (${range}) for anything else, not even for a test: every Magus shares ${outside ? "this computer's" : "the container's"} network.`,
         ]
       : []),

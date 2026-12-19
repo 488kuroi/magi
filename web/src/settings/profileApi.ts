@@ -1,7 +1,7 @@
 // Settings > Profile against the MAGI server (server/src/auth.ts): what the login stores, the display name (PUT /api/login/name) and
 // the password change (POST /api/login/password), spec 2026-12-18-profile-and-info. MAGI has one user; the name is not used to sign
 // in. The `.ts` extension lets node --test load this file without a bundler.
-import { setLanguage, t, type Language } from '../i18n/index.ts'
+import { rememberLanguage, setLanguage, t, type Language } from '../i18n/index.ts'
 import { apiFetch, refreshAuth } from '../shell/authApi.ts'
 import { dateTime } from './infoApi.ts'
 
@@ -60,6 +60,7 @@ export async function saveLanguage(language: Language): Promise<string | null> {
   try {
     const res = await apiFetch('/api/login/language', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ language }) })
     if (!res.ok) return await whyOf(res)
+    rememberLanguage(language)
     setLanguage(language)
     return null
   } catch {

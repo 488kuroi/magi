@@ -106,6 +106,15 @@ describe('renderInstructions', () => {
     }
   })
 
+  // 2026-12-19, Conversation 761d0a5a: a to-do app was declared with `python3 -m http.server`; the container has no Python, and
+  // the service failed with "python3: command not found". Inside Docker the Magi are told what a service can run on.
+  test('pool on inside Docker: a service runs on Node.js and npm, Python is not installed; outside Docker nothing is said', () => {
+    const sec = (ports: Parameters<typeof renderInstructions>[2]) => renderInstructions('', '', ports).slice(renderInstructions('', '', ports).indexOf('## Where you work'))
+    expect(sec({ first: 5180, last: 5189, bind: '0.0.0.0' })).toMatch(/a declared service runs in the container, which has Node\.js and npm but no Python: start it with Node \(for static files, npx --yes serve -l tcp:\/\/\$HOST:\$PORT\)/i)
+    expect(sec({ first: 5180, last: 5189, bind: '127.0.0.1' })).not.toMatch(/no Python/)
+    expect(renderInstructions('', '', null)).not.toMatch(/no Python/)
+  })
+
   // Ruling S15 (final review I1): outside Docker services listen on 127.0.0.1 (the default), never 0.0.0.0.
   test('pool on outside Docker: listen on 127.0.0.1, and 0.0.0.0 is never named', () => {
     for (const ports of [{ first: 5180, last: 5189 }, { first: 5180, last: 5189, bind: '127.0.0.1' }]) {

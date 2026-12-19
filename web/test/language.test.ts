@@ -76,3 +76,31 @@ test('the must-change page shows the saved language, read from the session like 
   assert.deepEqual(calls.map((c) => c.url), ['/api/login/session'])
   assert.equal(getLanguage(), 'de')
 })
+
+// 2026-12-19 (user): the login page showed Italian (the browser's) after English was chosen on Profile. The last language used in
+// MAGI is remembered in this browser and wins over the browser's before sign-in.
+function stubStorage(): Map<string, string> {
+  const m = new Map<string, string>()
+  globalThis.localStorage = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, String(v)), removeItem: (k: string) => void m.delete(k) } as Storage
+  return m
+}
+
+test('before sign-in the last language used in this browser wins over the browser language', async () => {
+  const m = stubStorage()
+  m.set('magi.language', 'en')
+  await syncLanguage('login', ['it-IT'])
+  assert.equal(getLanguage(), 'en')
+  m.set('magi.language', 'xx')
+  await syncLanguage('login', ['it-IT'])
+  assert.equal(getLanguage(), 'it')
+})
+
+test('the language saved with the user, and a language saved on Profile, are remembered for the next login page', async () => {
+  const m = stubStorage()
+  stubFetch(() => json(200, { language: 'de' }))
+  await syncLanguage('app', ['it-IT'])
+  assert.equal(m.get('magi.language'), 'de')
+  stubFetch(() => new Response(null, { status: 204 }))
+  await saveLanguage('es')
+  assert.equal(m.get('magi.language'), 'es')
+})

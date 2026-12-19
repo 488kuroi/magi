@@ -74,3 +74,24 @@ export function t(key: Key, vars?: Vars): string {
 export function tn(key: PluralKey, n: number, vars?: Vars): string {
   return t(`${key}.${pluralKey(current, n)}` as Key, { count: n, ...vars })
 }
+
+/**
+ * The last language used in MAGI in this browser (2026-12-19, user): the login page showed the browser's language after another was
+ * chosen on Profile. Kept in localStorage; read before sign-in, written when the user's language is known or saved.
+ */
+const REMEMBERED = 'magi.language'
+export function rememberedLanguage(): Language | null {
+  try {
+    const v = typeof localStorage === 'undefined' ? null : localStorage.getItem(REMEMBERED)
+    return isLanguage(v) ? v : null
+  } catch {
+    return null
+  }
+}
+export function rememberLanguage(lang: Language): void {
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.setItem(REMEMBERED, lang)
+  } catch {
+    // A browser that refuses storage keeps following its own language.
+  }
+}
