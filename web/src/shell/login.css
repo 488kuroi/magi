@@ -1,0 +1,32 @@
+/* The API login page (shell/LoginPage.tsx): password login, plain card. */
+.lg-root { min-height: 100dvh; background: #000; color: #ddd; }
+.lg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); border: 0; padding: 0; }
+.lg-form { display: grid; gap: 10px; width: 100%; }
+.lg-pw { display: grid; grid-template-columns: minmax(0, 1fr) auto; border: 1px solid var(--orange-dim); background: #050505; }
+.lg-pw:focus-within { border-color: var(--orange); }
+.lg-pw input { min-width: 0; font: 16px var(--font-body); color: #eee; background: none; border: 0; padding: 10px 12px; outline: none; }
+.lg-pw input:disabled { opacity: 0.5; }
+.lg-eye { font: 10px var(--font-wide); letter-spacing: 1px; color: var(--cyan); background: none; border: 0; border-left: 1px solid #222; padding: 0 12px; cursor: pointer; }
+.lg-btn { font: 700 13px var(--font-body); letter-spacing: 1px; text-transform: uppercase; color: var(--ink); background: var(--orange); border: 1px solid var(--orange); min-height: 44px; cursor: pointer; }
+.lg-btn:disabled { opacity: 0.45; cursor: default; }
+.lg-err { margin: 0; color: var(--red); font-size: 13px; }
+.lg-okline { margin: 0; color: var(--pass); font: 700 14px var(--font-wide); letter-spacing: 1.5px; }
+.lg-note { margin: 0; color: #8a8a8a; font-size: 12px; line-height: 1.5; }
+.lg-note code { color: #ccc; }
+.lg-proto { position: fixed; top: 10px; right: 12px; margin: 0; font: 12px system-ui, sans-serif; color: #111; background: #fff; padding: 4px 10px; border-radius: 999px; z-index: 30; }
+.lg-proto a { color: #0a58ca; }
+
+/* plain card */
+.lg-a { min-height: 100dvh; display: grid; place-items: center; padding: 16px; box-sizing: border-box; }
+.lg-a-card { width: min(380px, 100%); display: grid; gap: 14px; padding: 28px 24px; border: 1px solid var(--orange); background: var(--ink); box-shadow: 0 0 40px rgba(255, 138, 31, 0.18); }
+.lg-a-card h1 { margin: 0; font-size: 40px; color: var(--orange); text-align: center; }
+.lg-logo { display: block; width: 180px; max-width: 60%; height: auto; margin: 0 auto; }
+.lg-a-sub { margin: 0 0 4px; text-align: center; color: #bbb; font-size: 14px; }
+
+
+@media (max-width: 720px) {
+  .lg-proto { top: auto; bottom: 16px; left: 50%; right: auto; transform: translateX(-50%); white-space: nowrap; }
+}
+/* S-53: the setup token field, drawn like the password fields. */
+.lg-token { min-width: 0; font: 14px ui-monospace, Menlo, monospace; color: #eee; background: #050505; border: 1px solid var(--orange-dim); padding: 10px 12px; outline: none; }
+.lg-token:focus { border-color: var(--orange); }

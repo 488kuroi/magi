@@ -1,0 +1,52 @@
+:root {
+  --bg: #000;
+  --orange: #ff8a1f;
+  --orange-dim: #b35a10;
+  --green: #2fbf71;
+  --cyan: #4cb7e2;
+  --cyan-hi: #7fd3f5;
+  --red: #e2382b;
+  --red-deep: #8a120c;
+  --grey: #4a5560;
+  --pass: #3cc85a;
+  --green-deep: #0e5a24;
+  --pass-hi: #6dff8a;
+  --fail: #ff0a2b;
+  --amber: #f2b705;
+  --yellow: #ffd23f;
+  --select: #ffe9a8;
+  --ink: #050505;
+
+  --font-display: 'Jost', 'Futura', 'Century Gothic', sans-serif;
+  --font-wide: 'Michroma', 'Eurostile', 'Microgramma', sans-serif;
+  --font-body: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-jp: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
+  --font-serif: 'Noto Serif JP', 'Hiragino Mincho ProN', serif;
+
+  color-scheme: dark;
+}
+
+/* The MAGI wordmark: one face everywhere the product name appears (sidebar, topbar, display, nav, Info). */
+.wordmark {
+  font-family: var(--font-serif);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--orange);
+  font-family: var(--font-body);
+}
+
+body {
+  min-height: 100vh;
+}

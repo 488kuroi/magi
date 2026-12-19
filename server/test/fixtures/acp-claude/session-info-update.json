@@ -1,0 +1,12 @@
+{
+  "jsonrpc": "2.0",
+  "method": "session/update",
+  "params": {
+    "sessionId": "f7f01cce-e94a-4a2a-9682-b7c25e27542a",
+    "update": {
+      "sessionUpdate": "session_info_update",
+      "title": "Echo and magi_ping tool test",
+      "updatedAt": "2026-11-23T22:14:09.376Z"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+// conversations: German; same keys as ../en/conversations.ts (a missing or extra key is a tsc error).
+import type { conversations as en } from '../en/conversations.ts'
+
+export const conversations: Record<keyof typeof en, string> = {
+  'conversations.unreachable': 'der MAGI-Server ist nicht erreichbar',
+  'conversations.serverError': 'Serverfehler {status}',
+  'conversations.today': 'Heute {time}',
+  'conversations.yesterday': 'Gestern {time}',
+  'conversations.untitled': 'Neue Unterhaltung',
+  'conversations.confirmArchive': '„{title}“ archivieren? Eine laufende Runde wird zuerst abgebrochen; die Unterhaltung bleibt im Tab „Archiviert“.',
+  'conversations.confirmDelete': '„{title}“ löschen? Nachrichten, Dateien und Magus-Sitzungen werden entfernt.',
+  'conversations.archive': 'Archivieren',
+  'conversations.unarchive': 'Dearchivieren',
+  'conversations.delete': 'Löschen',
+  'conversations.cancel': 'Abbrechen',
+  'conversations.title': 'Unterhaltungen',
+  'conversations.project': 'Projekt {name}',
+  'conversations.projectPicker': 'Projekt der neuen Unterhaltung',
+  'conversations.new': '+ Neue Unterhaltung',
+  'conversations.searchPlaceholder': 'Titel und Nachrichten durchsuchen…',
+  'conversations.search': 'Unterhaltungen durchsuchen',
+  'conversations.tab.active': 'Aktiv ({count})',
+  'conversations.tab.archived': 'Archiviert ({count})',
+  'conversations.badge.active': 'AKTIV',
+  'conversations.badge.archived': 'ARCHIVIERT',
+  'conversations.noMessages': 'Noch keine Nachrichten.',
+  'conversations.empty': 'Hier gibt es keine Unterhaltungen.',
+  'conversations.listError': 'Die Liste konnte nicht gelesen werden: {error}.',
+  'conversations.newError': 'Neue Unterhaltung nicht erstellt: {error}.',
+  'conversations.notDeleted': 'Nicht gelöscht: {why}.',
+  'conversations.notArchived': 'Nicht archiviert: {why}.',
+  'conversations.notUnarchived': 'Nicht dearchiviert: {why}.',
+}

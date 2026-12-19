@@ -1,0 +1,70 @@
+#!/bin/bash -p
+# magi-install (root-owned, 755): the only command `magi` may run as `installer` besides magi-reap (sudoers-magi). It runs a
+# package's install the way server/src/agents/install.ts asks for it, and nothing else:
+#   npm | uv | tar | unzip  <args…>     (the name only: a path, or any other command, is refused)
+#   release                             after the install (and after MAGI reaped installer): installer gives its group g-stage
+#                                       (magi + installer) read and write on what it made in this staging folder and in the
+#                                       install's home ($HOME, /data/staging/<id>/.home-<version>), so MAGI can copy and remove it
+#                                       even when the install was killed (timeout, MAGI stopped) before it ended (review I2).
+# with the current folder inside a staging folder MAGI made, /data/staging/<id>/<version>, resolved first (a link or `..` cannot leave it).
+# installer runs the packages' own install code: it is in no group that reads a key, MAGI's data or the database password, and MAGI
+# passes it no key (spec 2026-12-02-docker-runtime §9). MAGI then copies the result into /data/agents itself.
+# Like magi-launch it trusts nothing of the caller's environment: `bash -p` reads no BASH_ENV/ENV file and imports no function, tools
+# are called by absolute path with a fixed PATH, and the command gets only the variables an install needs (below). Every LD_*
+# (SETENV lets the caller preserve LD_PRELOAD) is dropped before any tool runs.
+unset BASH_ENV ENV
+unset "${!LD_@}"
+set -eu
+me=$(/usr/bin/id -un)
+[ "$me" = installer ] || { echo "install: refused for $me" >&2; exit 2; }
+[ $# -ge 1 ] || { echo 'install: no command' >&2; exit 2; }
+case "$1" in
+  npm) bin=/usr/local/bin/npm ;;
+  uv) bin=/usr/local/bin/uv ;;
+  # Extracting into the staging folder MAGI made: an archive's `./` entry makes GNU tar chmod that folder (to drop its setgid bit),
+  # which installer may not, and tar fails. That one entry is skipped (--no-recursion: its contents still extract), and
+  # --no-overwrite-dir leaves any other existing folder's metadata alone.
+  tar) bin=/usr/bin/tar; set -- "$1" --no-overwrite-dir --no-recursion --exclude=. "${@:2}" ;;
+  unzip) bin=/usr/bin/unzip ;;
+  release) bin= ;;
+  *) echo "install: refused $1" >&2; exit 2 ;;
+esac
+shift
+here=$(/usr/bin/realpath -e -- .) || { echo 'install: no current folder' >&2; exit 2; }
+seg='[A-Za-z0-9][A-Za-z0-9._-]*'
+[[ $here =~ ^/data/staging/$seg/$seg(/.*)?$ ]] || { echo "install: refused: $here is not inside /data/staging/<id>/<version>" >&2; exit 2; }
+
+if [ -z "$bin" ]; then
+  [ $# -eq 0 ] || { echo 'install: release takes no argument' >&2; exit 2; }
+  stage=$(echo "$here" | /usr/bin/cut -d/ -f1-5)
+  home=${HOME:-}
+  [[ $home =~ ^/data/staging/$seg/\.home-$seg$ ]] || home=
+  # find never follows a link and runs a folder's chmod before it reads that folder (so one installer made 000 is opened too); only
+  # installer's own entries are changed. Nothing outside these two folders is touched.
+  dirs=()
+  for d in "$stage" "$home"; do
+    if [ -n "$d" ] && [ -d "$d" ] && [ ! -L "$d" ]; then dirs+=("$d"); fi
+  done
+  [ ${#dirs[@]} -gt 0 ] || exit 0
+  # The walk dies with its sudo parent, as an install does (MAGI's timeout SIGKILLs sudo, which cannot pass it on): this shell is
+  # replaced by one that dies with sudo, and find dies with that shell. Its errors stay ignored: release still ends with 0.
+  # shellcheck disable=SC2016
+  exec /usr/bin/setpriv --pdeathsig KILL -- /bin/bash -p -c '
+    /usr/bin/setpriv --pdeathsig KILL -- /usr/bin/find "$@" -xdev \( -user installer -type d -exec /usr/bin/chmod u+rwx,g+rwx {} \; \) \
+      -o \( -user installer -type f -exec /usr/bin/chmod u+rw,g+rw {} + \) 2>/dev/null
+    exit 0' magi-install-release "${dirs[@]}"
+fi
+
+# What installer makes stays writable for its group g-stage (magi + installer) where the package does not choose its own modes.
+umask 002
+# Only what an install needs reaches the command: HOME, TMPDIR and the npm/uv settings install.ts sets (all inside staging), a
+# locale. Anything else sudo was asked to keep is dropped here.
+keep=(PATH=/usr/local/bin:/usr/bin:/bin)
+while IFS= read -r name; do
+  case "$name" in
+    HOME|TMPDIR|LANG|LC_ALL|npm_config_[a-z_]*|UV_[A-Z_]*) keep+=("$name=${!name}") ;;
+  esac
+done < <(/usr/bin/env -0 | /usr/bin/tr '\0\n' '\n ' | /usr/bin/sed -n 's/^\([A-Za-z_][A-Za-z0-9_]*\)=.*/\1/p')
+# The install dies with its sudo parent (MAGI's timeout SIGKILLs sudo), as an agent does in magi-launch; what it left behind is
+# reaped by MAGI right after (magi-reap as installer).
+exec /usr/bin/env -i "${keep[@]}" /usr/bin/setpriv --pdeathsig KILL -- "$bin" "$@"

@@ -1,0 +1,15 @@
+# Build context for docker/Dockerfile (context: the MAGI folder). Only server/ and web/ sources are copied into the image.
+**/node_modules
+**/dist
+.superpowers
+research
+docs
+prototypes
+graphic references
+*.pdf
+# Local tool folders and the host settings file (paths only, but never part of an image).
+.claude
+.agents
+.scratch
+.playwright-mcp
+docker/.env

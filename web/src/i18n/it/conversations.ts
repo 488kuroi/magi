@@ -1,0 +1,33 @@
+// conversations: Italian; same keys as ../en/conversations.ts (a missing or extra key is a tsc error).
+import type { conversations as en } from '../en/conversations.ts'
+
+export const conversations: Record<keyof typeof en, string> = {
+  'conversations.unreachable': 'il server MAGI non è raggiungibile',
+  'conversations.serverError': 'errore del server {status}',
+  'conversations.today': 'Oggi {time}',
+  'conversations.yesterday': 'Ieri {time}',
+  'conversations.untitled': 'Nuova conversazione',
+  'conversations.confirmArchive': 'Archiviare “{title}”? Un turno in corso viene prima interrotto; la conversazione resta nella scheda Archiviate.',
+  'conversations.confirmDelete': 'Eliminare “{title}”? Messaggi, file e sessioni dei Magi vengono eliminati.',
+  'conversations.archive': 'Archivia',
+  'conversations.unarchive': 'Ripristina',
+  'conversations.delete': 'Elimina',
+  'conversations.cancel': 'Annulla',
+  'conversations.title': 'Conversazioni',
+  'conversations.project': 'Progetto {name}',
+  'conversations.projectPicker': 'Progetto della nuova conversazione',
+  'conversations.new': '+ Nuova conversazione',
+  'conversations.searchPlaceholder': 'Cerca nei titoli e nei messaggi…',
+  'conversations.search': 'Cerca conversazioni',
+  'conversations.tab.active': 'Attive ({count})',
+  'conversations.tab.archived': 'Archiviate ({count})',
+  'conversations.badge.active': 'ATTIVA',
+  'conversations.badge.archived': 'ARCHIVIATA',
+  'conversations.noMessages': 'Ancora nessun messaggio.',
+  'conversations.empty': 'Nessuna conversazione qui.',
+  'conversations.listError': 'Impossibile leggere l’elenco: {error}.',
+  'conversations.newError': 'Impossibile creare la conversazione: {error}.',
+  'conversations.notDeleted': 'Non eliminata: {why}.',
+  'conversations.notArchived': 'Non archiviata: {why}.',
+  'conversations.notUnarchived': 'Non ripristinata: {why}.',
+}

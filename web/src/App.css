@@ -1,0 +1,14 @@
+.home {
+  min-height: 100vh;
+  display: grid;
+  /* One column no wider than the page: an auto track would size to the display's intrinsic width (730px) on a phone. */
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  padding: 16px;
+}
+
+/* The home's linked Ticket, above the console (spec 2026-12-08-ticket-to-conversation). */
+.home-ticket { display: flex; gap: 8px; align-items: baseline; font: 700 12px var(--font-wide); letter-spacing: 0.5px; margin: 0 0 6px; min-width: 0; }
+.home-ticket a { color: var(--cyan); text-decoration: none; }
+.home-ticket a:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-ticket a:hover { text-decoration: underline; }

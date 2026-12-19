@@ -1,0 +1,38 @@
+/* The files panel (FilesPanel.tsx): uploaded files, private exchanges, the Conversation's delete. */
+.fp { max-height: 85vh; overflow-y: auto; }
+.fp-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+.fp-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 0; border-bottom: 1px solid var(--orange-dim); }
+.fp-name { flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere; font: 13px var(--font-body); }
+.fp-meta { font: 11px var(--font-body); opacity: 0.75; }
+.fp-head { margin: 14px 0 4px; font: 13px var(--font-wide); letter-spacing: 2px; }
+.fp-note, .fp-empty { margin: 0 0 8px; font: 12px var(--font-body); opacity: 0.8; }
+.fp-ask { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.fp-confirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; font: 12px var(--font-body); }
+.fp-btn {
+  padding: 4px 10px;
+  border: 1px solid var(--orange-dim);
+  background: transparent;
+  color: inherit;
+  font: 12px var(--font-body);
+  cursor: pointer;
+}
+.fp-btn:disabled { opacity: 0.5; cursor: default; }
+.fp-btn--danger { border-color: var(--red); color: var(--red); }
+.fp-btn--danger-solid { border-color: var(--red); background: var(--red); color: #fff; }
+.fp-error { flex-basis: 100%; font: 11px var(--font-body); color: var(--red); }
+.att-scope { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; font: 12px var(--font-body); }
+.att-scope-opt { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; opacity: 0.75; }
+.att-scope-opt.is-on { opacity: 1; }
+/* The Conversation's deletes, right below the MAGI main box on the home (App.tsx), from its left edge (width: magi.css). */
+.conv-deletes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding-top: 8px;
+}
+.sheet-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+/* The Files modal sits in the middle of the page, not at its foot (user 2026-12-18): a full border, no slide from below. */
+.sheet-backdrop--center { align-items: center; padding: 16px; padding-left: calc(var(--nav-w, 0px) + 16px); }
+.sheet-backdrop--center .fp { border-bottom: 2px solid var(--orange); }

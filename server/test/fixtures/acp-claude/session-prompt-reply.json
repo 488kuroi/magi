@@ -1,0 +1,39 @@
+{
+  "jsonrpc": "2.0",
+  "id": 4,
+  "result": {
+    "stopReason": "end_turn",
+    "usage": {
+      "inputTokens": 6,
+      "outputTokens": 487,
+      "cachedReadTokens": 48989,
+      "cachedWriteTokens": 6853,
+      "totalTokens": 56335
+    },
+    "_meta": {
+      "quota": {
+        "token_count": {
+          "totalTokens": 56335,
+          "inputTokens": 6,
+          "cachedInputTokens": 48989,
+          "cachedWriteTokens": 6853,
+          "outputTokens": 487,
+          "reasoningOutputTokens": 0
+        },
+        "model_usage": [
+          {
+            "model": "claude-haiku-5-5",
+            "token_count": {
+              "totalTokens": 57566,
+              "inputTokens": 1216,
+              "cachedInputTokens": 48989,
+              "cachedWriteTokens": 6853,
+              "outputTokens": 508,
+              "reasoningOutputTokens": 0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

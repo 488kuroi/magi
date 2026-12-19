@@ -1,0 +1,15 @@
+{
+  "jsonrpc": "2.0",
+  "method": "session/update",
+  "params": {
+    "sessionId": "f7f01cce-e94a-4a2a-9682-b7c25e27542a",
+    "update": {
+      "sessionUpdate": "agent_message_chunk",
+      "content": {
+        "type": "text",
+        "text": "1"
+      },
+      "messageId": "msg_011ChLdVTBDRvL4WMVZLDJz6"
+    }
+  }
+}

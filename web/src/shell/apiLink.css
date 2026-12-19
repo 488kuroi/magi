@@ -1,0 +1,3 @@
+/* ApiLink's /api branch: a button that reads as a link (W-07). */
+.api-link { display: inline; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; text-align: inherit; }
+.api-link:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }

@@ -1,0 +1,33 @@
+#!/bin/bash -p
+# magi-launch (root-owned, 755): the only command `magi` may run as a Magus user, or as synth (the Synthesizer's agent, spec
+# 2026-12-09-synthesizer-any-agent) (sudoers-magi).
+# Runs only an agent under /data/agents, or git (/usr/bin/git, resolved: MAGI's git commands inside a Magus's own clone, Task 5),
+# as the calling Magus user. The path is resolved first, so `..` or a link cannot leave the folder or name another program.
+# It trusts nothing of the caller's environment for its own work: `bash -p` reads no BASH_ENV/ENV file and imports no shell
+# function, its tools are called by absolute path (a PATH from the caller finds nothing here), and BASH_ENV/ENV are dropped so a
+# shell-script agent does not source them either. sudo's own additions (SUDO_*, MAIL) are dropped too: the agent gets the variables
+# MAGI names and nothing else (spec 2026-12-02-docker-runtime §6). Every LD_* is dropped before any tool runs: SETENV lets the caller
+# preserve LD_PRELOAD or LD_LIBRARY_PATH, which would load its code into every program below. Every other preserved variable reaches
+# the agent unchanged.
+unset BASH_ENV ENV
+unset SUDO_COMMAND SUDO_USER SUDO_UID SUDO_GID SUDO_HOME MAIL
+unset "${!LD_@}"
+set -eu
+cmd=$(/usr/bin/realpath -e -- "$1") || { echo "launch: no such command" >&2; exit 2; }
+git=$(/usr/bin/realpath -e -- /usr/bin/git) || git=/nonexistent/git
+case "$cmd" in /data/agents/*) ;; "$git") ;; *) echo "launch: refused $cmd" >&2; exit 2;; esac
+shift
+# The Magus's own home and names (final review I1): MAGI passes its own HOME, USER and LOGNAME, and sudo keeps them as preserved
+# variables; an agent (and MAGI's git as the Magus) would otherwise work in magi's home, which it cannot write, and give no config of
+# its own to shells, npm, pip or git. Each Magus's home is its own, 700 (Dockerfile).
+user=$(/usr/bin/id -un)
+home=$(/usr/bin/getent passwd "$user" | /usr/bin/cut -d: -f6)
+[ -n "$home" ] || { echo "launch: no home for $user" >&2; exit 2; }
+export HOME="$home" USER="$user" LOGNAME="$user"
+# What the agent creates is its group's (g-<magus>, from the setgid folders) and nobody else's: MAGI reads and writes it, no other
+# Magus does. sudo would otherwise hand down its own umask (022 unioned with the caller's).
+umask 007
+# The agent dies with its sudo parent: MAGI's last stop step is SIGKILL to sudo, which sudo cannot pass on, and magi cannot signal
+# the Magus's user; without this the agent would outlive its stop as the Magus, key in its environment. No pty sits between sudo and
+# the agent (MAGI spawns with pipes), so sudo is the agent's parent.
+exec /usr/bin/setpriv --pdeathsig KILL -- "$cmd" "$@"

@@ -1,0 +1,43 @@
+{
+  "jsonrpc": "2.0",
+  "id": 0,
+  "method": "session/request_permission",
+  "params": {
+    "toolCall": {
+      "toolCallId": "toolu_01QpEXSdMD4AXQQJYQDd5pRy",
+      "name": "mcp__magi__magi_ping",
+      "status": "pending",
+      "rawInput": {},
+      "title": "magi: magi_ping",
+      "kind": "other",
+      "content": [],
+      "_meta": {
+        "claudeCode": {
+          "toolName": "mcp__magi__magi_ping",
+          "mcpServer": {
+            "name": "magi",
+            "source": "dynamic"
+          }
+        }
+      }
+    },
+    "options": [
+      {
+        "optionId": "allow-once",
+        "name": "Yes",
+        "kind": "allow_once"
+      },
+      {
+        "optionId": "allow-with-updates",
+        "name": "Yes, and don't ask again for Magi Ping commands",
+        "kind": "allow_always"
+      },
+      {
+        "optionId": "reject",
+        "name": "No",
+        "kind": "reject_once"
+      }
+    ],
+    "sessionId": "f7f01cce-e94a-4a2a-9682-b7c25e27542a"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "jsonrpc": "2.0",
+  "method": "session/update",
+  "params": {
+    "sessionId": "f7f01cce-e94a-4a2a-9682-b7c25e27542a",
+    "update": {
+      "_meta": {
+        "claudeCode": {
+          "toolName": "mcp__magi__magi_ping"
+        }
+      },
+      "toolCallId": "toolu_01QpEXSdMD4AXQQJYQDd5pRy",
+      "sessionUpdate": "tool_call",
+      "name": "mcp__magi__magi_ping",
+      "rawInput": {},
+      "status": "pending",
+      "title": "magi: magi_ping",
+      "kind": "other",
+      "content": []
+    }
+  }
+}

@@ -1,0 +1,118 @@
+#!/bin/bash -p
+# magi-serve (root-owned, 755): the only command `magi` may run as `runner` besides magi-reap (sudoers-magi). It runs a merged
+# service (spec 2026-12-04-reachable-services §5, §8) from a folder MAGI filled with `git archive`, and nothing else:
+#   prepare <conv> <name>        replace /data/services/<conv>/<name> with the tar read on stdin
+#   run <conv> <name> <cwd>      run $MAGI_SERVICE_COMMAND with bash in <cwd> (relative to that folder, resolved, never leaving it),
+#                                as the leader of a new process group whose id is printed first on stderr: "magi-serve: pgid <n>"
+#   stop <pgid>                  end that process group (TERM, then KILL after 5 s) if every process in it is runner's (real uid);
+#                                a group with no process left is already stopped: exit 0
+#   clean <conv>                 remove /data/services/<conv>
+# <conv> and <name> are one path segment each ([A-Za-z0-9][A-Za-z0-9._-]*): a slash, `..` or a leading dot is refused before any file
+# operation, and no folder on the way may be a link. runner has no key, no Magus group and no MAGI data access (Dockerfile): the
+# command is code the Magi wrote, and it runs with nothing worth stealing in reach.
+# Like magi-install it trusts nothing of the caller's environment: `bash -p` reads no BASH_ENV/ENV file and imports no function, tools
+# are called by absolute path with a fixed PATH, and the command gets only HOST, PORT, MAGI_SERVICE_COMMAND, HOME, PATH and LANG.
+# Every LD_* (SETENV lets the caller preserve LD_PRELOAD) is dropped before any tool runs.
+unset BASH_ENV ENV
+unset "${!LD_@}"
+set -eu
+PATH=/usr/local/bin:/usr/bin:/bin
+refuse() { echo "serve: refused: $*" >&2; exit 2; }
+me=$(/usr/bin/id -un)
+[ "$me" = runner ] || refuse "for $me"
+[ $# -ge 1 ] || refuse 'no subcommand'
+seg='[A-Za-z0-9][A-Za-z0-9._-]*'
+ROOT=/data/services
+
+# The folder for <conv> (and <name>), checked before anything touches it: plain segments, /data/services is itself, and with a
+# <name> the Conversation's folder on the way is no link (runner owns /data/services, so a service could plant one there). The last
+# component may be a link only where it is removed (prepare, clean: rm takes the link, never its target); run refuses it.
+folder() {
+  local conv=$1 name=${2:-}
+  [[ $conv =~ ^$seg$ ]] || refuse "conversation '$conv' is not a plain name"
+  [ -z "$name" ] || [[ $name =~ ^$seg$ ]] || refuse "service name '$name' is not a plain name"
+  [ -d "$ROOT" ] && [ ! -L "$ROOT" ] || refuse "$ROOT is missing or a link"
+  [ "$(/usr/bin/realpath -e -- "$ROOT")" = "$ROOT" ] || refuse "$ROOT resolves elsewhere"
+  [ -z "$name" ] && { printf '%s' "$ROOT/$conv"; return; }
+  [ ! -L "$ROOT/$conv" ] || refuse "$ROOT/$conv is a link"
+  printf '%s' "$ROOT/$conv/$name"
+}
+
+# A service may leave read-only folders (a module cache, a `chmod -R a-w` build) that rm cannot empty: give runner's own entries
+# back u+rwX first. Only a real folder (a link is removed as a link), and chmod -R follows no link met inside the tree.
+unlock() { [ -L "$1" ] || [ ! -d "$1" ] || /usr/bin/chmod -R u+rwX -- "$1" 2>/dev/null || true; }
+
+case "$1" in
+  prepare)
+    [ $# -eq 3 ] || refuse 'prepare takes <conv> <name>'
+    dir=$(folder "$2" "$3")
+    umask 077
+    /usr/bin/mkdir -p -- "$ROOT/$2"
+    # A service may have taken the write bit off its own <conv> folder: rm of <name> needs it back (never through a link).
+    [ -L "$ROOT/$2" ] || /usr/bin/chmod u+rwx -- "$ROOT/$2"
+    unlock "$dir"
+    /usr/bin/rm -rf --one-file-system -- "$dir"
+    /usr/bin/mkdir -- "$dir"
+    # GNU tar drops leading `/` and refuses members with `..`; as runner it cannot set other owners or reach anything outside runner's.
+    exec /usr/bin/tar -x -C "$dir" --no-same-owner --no-same-permissions -f -
+    ;;
+  run)
+    [ $# -eq 4 ] || refuse 'run takes <conv> <name> <cwd>'
+    dir=$(folder "$2" "$3")
+    cwd=$4
+    case "$cwd" in /*) refuse "cwd '$cwd' is absolute" ;; esac
+    [[ /$cwd/ != */../* ]] || refuse "cwd '$cwd' contains .."
+    [ ! -L "$dir" ] || refuse "$dir is a link"
+    [ -d "$dir" ] || refuse "$dir does not exist (prepare it first)"
+    here=$(/usr/bin/realpath -e -- "$dir/${cwd:-.}") || refuse "cwd '$cwd' does not exist"
+    [[ $here == "$dir" || $here == "$dir"/* ]] || refuse "cwd '$cwd' leaves $dir"
+    [ -d "$here" ] || refuse "cwd '$cwd' is not a folder"
+    [ -n "${MAGI_SERVICE_COMMAND:-}" ] || refuse 'MAGI_SERVICE_COMMAND is empty'
+    [[ ${PORT:-} =~ ^[1-9][0-9]{0,4}$ ]] && [ "$PORT" -le 65535 ] || refuse 'PORT is not a port number'
+    [ -n "${HOST:-}" ] || refuse 'HOST is empty'
+    home=$(/usr/bin/getent passwd runner | /usr/bin/cut -d: -f6)
+    [ -n "$home" ] || refuse 'no home for runner'
+    keep=(PATH=/usr/local/bin:/usr/bin:/bin "HOME=$home" "HOST=$HOST" "PORT=$PORT" "MAGI_SERVICE_COMMAND=$MAGI_SERVICE_COMMAND")
+    [ -z "${LANG:-}" ] || keep+=("LANG=$LANG")
+    cd -- "$here"
+    umask 077
+    # The process group MAGI stops later is this process's own pid: every exec below keeps the pid. setsid(1) forks only when its
+    # caller already leads a process group; then the pid would change, so that case skips setsid (this process already leads its
+    # own group, made for it by its parent). Otherwise setsid calls setsid(2) in place: new session, new group, same pid.
+    # MAGI spawns sudo, which forks this helper, so the pid MAGI got is sudo's: the pgid is printed here instead (the env never is).
+    pg=$(/usr/bin/ps -o pgid= -p $$ | /usr/bin/tr -d ' ')
+    echo "magi-serve: pgid $$" >&2
+    if [ "$pg" = "$$" ]; then
+      exec /usr/bin/env -i "${keep[@]}" /bin/bash -c "$MAGI_SERVICE_COMMAND"
+    fi
+    exec /usr/bin/env -i "${keep[@]}" /usr/bin/setsid /bin/bash -c "$MAGI_SERVICE_COMMAND"
+    ;;
+  stop)
+    [ $# -eq 2 ] || refuse 'stop takes <pgid>'
+    pg=$2
+    [[ $pg =~ ^[1-9][0-9]{0,9}$ ]] || refuse "'$pg' is not a process group id"
+    uid=$(/usr/bin/id -u)
+    # Every process in the group must be runner's by its real uid, the one kill(2) checks (a setuid program a service started keeps
+    # runner's real uid and stays stoppable); a group with any other user's process is refused (the kernel would stop runner from
+    # signalling those anyway). No process left: already stopped.
+    # ps on its own: in a pipe its failure would be awk's success, an empty list, and "already stopped" while the group runs on.
+    procs=$(/usr/bin/ps -e -o pgid=,ruid=) || refuse 'ps failed: cannot tell whether the group still runs'
+    uids=$(echo "$procs" | /usr/bin/awk -v g="$pg" '$1 == g { print $2 }')
+    [ -n "$uids" ] || exit 0
+    [ -z "$(echo "$uids" | /usr/bin/awk -v u="$uid" '$1 != u')" ] || refuse "process group $pg is not runner's"
+    kill -s TERM -- "-$pg" 2>/dev/null || exit 0
+    for _ in $(/usr/bin/seq 25); do
+      /usr/bin/sleep 0.2
+      kill -s 0 -- "-$pg" 2>/dev/null || exit 0
+    done
+    kill -s KILL -- "-$pg" 2>/dev/null || true
+    exit 0
+    ;;
+  clean)
+    [ $# -eq 2 ] || refuse 'clean takes <conv>'
+    dir=$(folder "$2")
+    unlock "$dir"
+    exec /usr/bin/rm -rf --one-file-system -- "$dir"
+    ;;
+  *) refuse "unknown subcommand $1" ;;
+esac

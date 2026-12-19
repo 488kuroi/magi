@@ -1,0 +1,51 @@
+/* Settings > Operations (ticket 18): the operations history, a timeline by day with kind filters. */
+.op-page { max-width: 980px; margin: 0 auto; padding: 24px 24px 96px; display: grid; gap: 16px; color: #ddd; }
+.op-head h1 { margin: 0; font: 400 20px var(--font-wide); letter-spacing: 2px; text-transform: uppercase; color: var(--orange); padding-bottom: 10px; border-bottom: 2px solid var(--green); }
+.op-head p { margin: 10px 0 0; color: var(--orange); opacity: 0.8; font-size: 14px; }
+.op-out { font: 700 10px var(--font-wide); letter-spacing: 1px; padding: 2px 6px; white-space: nowrap; justify-self: end; }
+.op-out--ok { color: var(--pass); border: 1px solid var(--pass); }
+.op-out--warn { color: var(--ink); background: var(--amber); }
+.op-out--failed { color: #fff; background: var(--red); }
+.op-kind { font: 700 10px var(--font-wide); letter-spacing: 1px; color: var(--cyan); white-space: nowrap; }
+.op-when, .op-time { font: 12px ui-monospace, Menlo, monospace; color: #9a9a9a; white-space: nowrap; }
+.op-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.op-more { padding: 8px 12px 12px; background: #0b0b0b; border: 1px solid #222; border-top: 0; display: grid; gap: 8px; }
+.op-more h3 { margin: 4px 0 0; font: 11px var(--font-wide); letter-spacing: 1.5px; color: var(--orange); }
+.op-dl { margin: 0; display: grid; gap: 4px; font-size: 13px; }
+.op-dl > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; }
+.op-dl dt { color: #8a8a8a; }
+.op-dl dd { margin: 0; overflow-wrap: anywhere; }
+.op-empty { color: #8a8a8a; font-size: 13px; padding: 8px; }
+
+/* filters */
+.op-chk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #ccc; border: 1px solid #333; padding: 5px 10px; min-height: 30px; box-sizing: border-box; cursor: pointer; }
+.op-chk:has(input:checked) { border-color: var(--orange); color: #fff; }
+.op-chk input { accent-color: var(--orange); margin: 0; }
+.op-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.op-check { font-size: 12px; color: #bbb; margin-left: auto; display: flex; gap: 6px; align-items: center; }
+
+/* timeline */
+.op-tl { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.op-day h2 { margin: 0 0 8px; font: 12px var(--font-wide); letter-spacing: 1.5px; color: var(--orange); text-transform: uppercase; }
+.op-day ul { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid #2a2a2a; display: grid; gap: 6px; }
+.op-ev { position: relative; }
+.op-ev::before { content: ''; position: absolute; left: -21px; top: 13px; width: 10px; height: 10px; border-radius: 50%; background: var(--pass); }
+.op-ev--warn::before { background: var(--amber); }
+.op-ev--failed::before { background: var(--red); box-shadow: 0 0 8px var(--red); }
+.op-ev-head { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 10px; align-items: start; width: 100%; text-align: left; font: 14px var(--font-body); color: #ddd; background: #0f0f0f; border: 1px solid #1f1f1f; padding: 8px 10px; cursor: pointer; }
+.op-ev--failed .op-ev-head { border-color: var(--red); background: rgba(226, 56, 43, 0.08); }
+.op-ev-main { display: grid; gap: 3px; min-width: 0; }
+
+@media (max-width: 720px) {
+  .op-page { padding: 16px 16px 96px; }
+  .op-check { margin-left: 0; }
+  .op-chk { min-height: 40px; }
+                .op-dl > div { grid-template-columns: 1fr; gap: 0; }
+}
+
+/* states: loading, empty, load error, older pages */
+.op-error { color: #fff; background: rgba(226, 56, 43, 0.12); border: 1px solid var(--red); padding: 8px 10px; font-size: 13px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.op-btn { font: 12px var(--font-wide); letter-spacing: 1px; color: #ddd; background: transparent; border: 1px solid #333; padding: 5px 12px; min-height: 30px; cursor: pointer; }
+.op-btn:hover:not(:disabled) { border-color: var(--orange); color: var(--orange); }
+.op-btn:disabled { opacity: 0.5; cursor: default; }
+.op-older { justify-self: start; }

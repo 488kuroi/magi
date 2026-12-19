@@ -1,0 +1,78 @@
+/* The Conversations page (ConversationsPage.tsx; layout from the ticket 15 prototype, variant B). */
+.cv-badge--active { color: var(--cyan); }
+.cv-badge--archived { color: #999; }
+.cv-error { color: var(--red); font-size: 13px; margin: 8px 0; }
+.cv-badge { font: 700 10px var(--font-wide); letter-spacing: 1px; padding: 1px 5px; border: 1px solid currentColor; white-space: nowrap; }
+.cv-badge--running { color: var(--cyan); }
+.cv-badge--input,
+.cv-badge--approval { color: var(--ink); background: var(--orange); border-color: var(--orange); }
+.cv-badge--stopped,
+.cv-badge--idle { color: #999; }
+.cv-badge--done { color: var(--pass); }
+.cv-badge--blocked { color: var(--red); }
+.cv-ticket { font: 12px ui-monospace, Menlo, monospace; color: var(--cyan); white-space: nowrap; }
+.cv-when { color: #8a8a8a; font-size: 12px; white-space: nowrap; margin-left: auto; }
+.cv-preview { margin: 0; color: #9a9a9a; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.cv-proj { color: #8a8a8a; font-size: 12px; letter-spacing: 0; text-transform: none; font-family: var(--font-body); }
+.cv-empty { color: #8a8a8a; font-size: 13px; padding: 8px 10px; list-style: none; }
+.cv-search {
+  width: 100%;
+  font: inherit;
+  font-size: 14px;
+  color: #eee;
+  background: #0b0b0b;
+  border: 1px solid var(--orange-dim);
+  padding: 7px 9px;
+}
+.cv-search:focus { outline: none; border-color: var(--orange); }
+.cv-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.cv-btn {
+  font: 600 12px var(--font-body);
+  letter-spacing: 0.5px;
+  color: #ddd;
+  background: transparent;
+  border: 1px solid #444;
+  padding: 4px 10px;
+  min-height: 28px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cv-btn:hover { border-color: var(--orange); color: var(--orange); }
+.cv-btn--primary { color: var(--ink); background: var(--orange); border-color: var(--orange); }
+.cv-btn--primary:hover { color: var(--ink); background: #ffa24d; }
+.cv-btn--danger { color: #fff; background: var(--red); border-color: var(--red); }
+.cv-btn--danger-ghost { color: var(--red); border-color: var(--red-deep); }
+.cv-confirm { display: grid; gap: 6px; font-size: 13px; color: #eee; border-left: 3px solid var(--red); padding: 4px 8px; }
+.cv-rename { flex: 1; min-width: 0; }
+.cv-rename input { width: 100%; font: inherit; font-size: 14px; color: #fff; background: #000; border: 1px solid var(--cyan); padding: 3px 6px; }
+.cv-tabs { display: flex; gap: 14px; align-items: center; }
+.cv-tabs [role='tab'] { font: 13px var(--font-body); color: #8a8a8a; background: none; border: 0; padding: 4px 0; cursor: pointer; }
+.cv-tabs [role='tab'][aria-selected='true'] { color: var(--orange); text-decoration: underline; text-underline-offset: 4px; }
+.cv-plist { list-style: none; margin: 0; padding: 0; }
+
+/* page */
+.cv-page { max-width: 960px; margin: 0 auto; padding: 28px 24px 96px; color: #ddd; }
+.cv-page-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; border-bottom: 2px solid var(--green); padding-bottom: 12px; }
+.cv-page-head h1 { margin: 0; font: 700 22px var(--font-wide); letter-spacing: 2px; color: var(--orange); text-transform: uppercase; }
+.cv-page-head .cv-btn--primary { margin-left: auto; font-size: 13px; padding: 7px 14px; }
+.cv-page-tools { display: grid; gap: 10px; margin: 16px 0 10px; }
+.cv-plist { display: grid; gap: 8px; }
+.cv-prow { border: 1px solid #2a2a2a; background: #0b0b0b; padding: 10px 12px; display: grid; gap: 6px; }
+.cv-prow.is-current { border-color: var(--orange); }
+.cv-prow-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.cv-prow-title { font: 700 15px var(--font-body); color: #fff; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.cv-prow-title:hover { color: var(--orange); text-decoration: underline; }
+
+@media (max-width: 720px) {
+  .cv-search,
+  .cv-rename input { font-size: 16px; }
+  .cv-btn { min-height: 40px; }
+  .cv-page { padding: 16px 16px 96px; }
+}
+
+.cv-others { color: var(--orange); font-size: 13px; margin: 8px 0; border-left: 3px solid var(--orange); padding: 4px 8px; }
+
+/* The row's linked Ticket (spec 2026-12-08-ticket-to-conversation). */
+.cv-ticket { font: 700 11px var(--font-wide); letter-spacing: 1px; color: var(--cyan); white-space: nowrap; }
+/* Spec 2026-12-08-requirements-watcher: a Conversation whose Ticket notice waits for the user. */
+.cv-notice { font: 700 11px var(--font-wide); letter-spacing: 1px; color: var(--amber); white-space: nowrap; }

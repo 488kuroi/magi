@@ -1,0 +1,22 @@
+/* The services card (ServicesCard.tsx): the open Conversation's services, in the files panel's style. */
+.svc-card { justify-self: stretch; width: 100%; max-width: 960px; margin: 0 auto; border: 1px solid var(--orange-dim); padding: 8px 12px; }
+.svc-card .fp-head { margin-top: 0; }
+.svc-name { font: 13px var(--font-body); overflow-wrap: anywhere; }
+.svc-owner { padding: 1px 6px; border: 1px solid var(--orange-dim); font: 11px var(--font-wide); letter-spacing: 1px; }
+.svc-state { font: 11px var(--font-body); text-transform: uppercase; }
+.svc-state--running { color: var(--green); }
+.svc-state--starting { color: var(--amber); }
+.svc-state--not-listening, .svc-state--failed { color: var(--red); }
+.svc-state--stopped { opacity: 0.7; }
+.svc-addr { flex: 1 1 200px; min-width: 0; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; font: 12px var(--font-body); overflow-wrap: anywhere; }
+.svc-addr a { color: var(--cyan); }
+.svc-actions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.svc-log { flex-basis: 100%; max-height: 240px; overflow: auto; margin: 4px 0 0; padding: 6px; border: 1px solid var(--orange-dim); font: 11px/1.4 monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* The Services page (ServicesPage.tsx, #/services), in the Conversations page's layout. */
+.svc-page { max-width: 960px; margin: 0 auto; padding: 28px 24px 96px; color: #ddd; box-sizing: border-box; }
+.svc-page-head { border-bottom: 2px solid var(--green); padding-bottom: 12px; margin-bottom: 14px; }
+.svc-page-head h1 { margin: 0; font: 700 22px var(--font-wide); letter-spacing: 2px; color: var(--orange); text-transform: uppercase; }
+.svc-page .svc-card { box-sizing: border-box; }
+@media (max-width: 720px) {
+  .svc-page { padding: 16px 16px 96px; }
+}

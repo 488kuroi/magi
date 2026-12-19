@@ -1,0 +1,114 @@
+/* PROTOTYPE (ticket 14): approval flow variants. */
+.ap-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.ap-kind { font-size: 0.8em; letter-spacing: 1px; color: var(--cyan); border: 1px solid var(--cyan); padding: 0 4px; }
+.ap-rule { font-size: 0.8em; color: var(--amber); border: 1px dashed var(--amber); padding: 0 4px; }
+.ap-action {
+  margin: 6px 0;
+  padding: 4px 8px;
+  background: #000;
+  border-left: 2px solid var(--cyan);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.ap-action--big { font-size: 1.1em; padding: 8px 10px; }
+.ap-fields { display: grid; grid-template-columns: 7ch 1fr; gap: 2px 8px; margin: 0 0 8px; }
+.ap-fields dt { color: #8a8a8a; letter-spacing: 1px; font-size: 0.85em; padding-top: 1px; }
+.ap-fields dd { margin: 0; color: #ddd; }
+.ap-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.ap-btn {
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 5px 14px;
+  min-height: 32px;
+  cursor: pointer;
+  background: transparent;
+  color: #eee;
+  border: 1px solid #555;
+  touch-action: manipulation;
+}
+.ap-btn:disabled { opacity: 0.35; cursor: default; }
+.ap-btn--ok { background: var(--pass); border-color: var(--pass); color: var(--ink); }
+.ap-btn--no { background: transparent; border-color: var(--red); color: var(--red); }
+.ap-btn--safer { background: var(--cyan); border-color: var(--cyan); color: var(--ink); }
+.ap-btn--ghost:hover:not(:disabled) { border-color: var(--orange); color: var(--orange); }
+.ap-btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.ap-safer label { display: grid; gap: 4px; color: #aaa; margin-bottom: 6px; }
+.ap-safer textarea {
+  font: inherit;
+  background: #000;
+  color: #fff;
+  border: 1px solid var(--cyan);
+  padding: 6px;
+  resize: vertical;
+}
+.ap-stamp { font-weight: 700; letter-spacing: 0.5px; }
+.ap-stamp--approved { color: var(--pass); }
+.ap-stamp--denied { color: var(--red); }
+.ap-stamp--safer { color: var(--cyan); }
+.ap-note { font-weight: 400; color: #bbb; }
+
+/* marker in the stream */
+.ap-marker { border-left: 3px solid var(--orange); padding: 2px 0 2px 8px; background: rgba(255, 138, 31, 0.08); }
+.ap-marker.is-done { border-left-color: transparent; background: none; }
+
+/* sheet */
+.ap-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgba(0, 0, 0, 0.72);
+  display: grid;
+  place-items: center;
+  padding: 16px 16px 16px calc(var(--nav-w, 0px) + 16px);
+}
+.ap-sheet {
+  width: min(640px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  background: var(--ink);
+  border: 1px solid var(--orange);
+  box-shadow: 0 0 0 1px #000, 0 0 40px rgba(255, 138, 31, 0.25);
+  padding: 14px 16px;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #d9d9d9;
+}
+.ap-sheet-top { display: flex; justify-content: space-between; align-items: center; color: var(--orange); letter-spacing: 1px; margin-bottom: 10px; }
+.ap-sheet-nav { display: flex; gap: 6px; }
+.ap-keys { margin: 10px 0 0; font-size: 0.85em; }
+.ap-pill {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 20;
+  font: 700 12px ui-monospace, Menlo, monospace;
+  letter-spacing: 1px;
+  color: var(--orange);
+  background: var(--ink);
+  border: 1px solid var(--orange);
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+@media (max-width: 720px) {
+  .ap-safer textarea { font-size: 16px; } /* iOS: no zoom on focus below 16px */
+  .ap-btn { min-height: 44px; flex: 1 1 auto; }
+  .ap-fields { grid-template-columns: 1fr; }
+  .ap-fields dt { padding-top: 4px; }
+  .ap-scrim { place-items: end stretch; padding: 0; }
+  .ap-sheet { width: 100%; max-height: 85dvh; border-width: 1px 0 0; padding: 14px 16px calc(72px + env(safe-area-inset-bottom)); } /* room for the prototype bars */
+  .ap-keys { display: none; }
+  .ap-pill { top: auto; bottom: 72px; right: 16px; }
+}
+
+/* PROTOTYPE (live Magi): which of the asking Magi this answer is for. */
+.ap-for { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 10px; }
+.ap-chip { display: inline-flex; align-items: center; gap: 4px; color: #ddd; letter-spacing: 1px; cursor: pointer; }
+.ap-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.ap-marker.is-open { cursor: pointer; }
+.ap-marker.is-open:hover, .ap-marker.is-open:focus-visible { background: rgba(255, 138, 31, 0.16); outline: none; }

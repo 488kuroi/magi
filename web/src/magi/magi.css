@@ -1,0 +1,501 @@
+/* The main box's column; the Conversation's deletes right below it (files.css .conv-deletes) share it, so they start at its left edge. */
+.magi-frame,
+.conv-deletes {
+  width: 100%;
+  /* Display (2:1) + console + question must fit one screen: ~440px of non-display chrome */
+  max-width: max(640px, min(1180px, calc((100vh - 440px) * 2)));
+  margin: 0 auto;
+}
+.magi-frame {
+  border: 2px solid var(--orange);
+  outline: 1px solid var(--orange-dim);
+  outline-offset: 4px;
+  padding: 10px 12px 12px;
+  background: var(--bg);
+}
+
+.magi-screen {
+  position: relative;
+}
+
+.magi-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Header bands */
+.band line {
+  stroke: var(--cyan);
+  stroke-width: 2.5;
+}
+.band-kanji {
+  fill: var(--orange);
+  font-family: var(--font-jp);
+  font-weight: 900;
+  font-size: 66px;
+  letter-spacing: 22px;
+  animation: flicker 420ms linear;
+}
+.band-gloss {
+  fill: var(--green);
+  font-family: var(--font-wide);
+  font-size: 10px;
+  letter-spacing: 3px;
+  animation: flicker 420ms linear;
+}
+
+/* Overall-state tint of the lines and gloss */
+.band--ok line { stroke: var(--pass-hi); }
+.band--ok .band-gloss { fill: var(--pass-hi); }
+.band--ko line { stroke: var(--red); }
+.band--ko .band-gloss { fill: var(--red); }
+.band--wait line { stroke: var(--amber); }
+.band--wait .band-gloss { fill: var(--amber); }
+.band--fail line { stroke: var(--fail); animation: blink-line 0.8s steps(1, end) infinite; }
+.band--fail .band-gloss { fill: var(--fail); animation: flicker 420ms linear, blink-gloss 0.8s steps(1, end) 420ms infinite; }
+
+/* Service messages */
+.svc-head {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 26px;
+  letter-spacing: 1px;
+}
+.svc-line {
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  letter-spacing: 0.3px;
+}
+.svc-head.svc--ok,
+.svc-line.svc--ok { fill: var(--orange); }
+.svc-head.svc--warn,
+.svc-line.svc--warn { fill: var(--yellow); }
+.svc-head.svc--err,
+.svc-line.svc--err { fill: var(--red); }
+.svc-head.svc--err { animation: blink 1s steps(2, start) infinite; }
+
+.svc-agr {
+  fill: var(--orange);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.4px;
+}
+
+/* Phase badge */
+.badge rect {
+  fill: none;
+  stroke-width: 3;
+}
+.badge text {
+  font-family: var(--font-jp);
+  font-weight: 900;
+  font-size: 34px;
+}
+.badge .badge-tally {
+  font-family: var(--font-wide);
+  font-weight: 400;
+  font-size: 30px;
+}
+.badge--info rect { stroke: var(--cyan); }
+.badge--info text { fill: var(--cyan); }
+.badge--busy rect { stroke: var(--orange); fill: #1a0d00; }
+.badge--busy text { fill: var(--orange); animation: blink 1s steps(2, start) infinite; }
+.badge--ok rect { stroke: var(--pass); fill: var(--pass); }
+.badge--ok text { fill: var(--ink); }
+.badge--ko rect { stroke: var(--red); fill: var(--red); }
+.badge--ko text { fill: var(--ink); }
+.badge--partial rect { stroke: var(--yellow); fill: var(--yellow); }
+.badge--partial text { fill: var(--ink); }
+/* The PARTIAL marker under the badge: who did not vote and why (user decision 2026-12-04). */
+.badge-partial {
+  fill: var(--yellow);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 10.5px;
+  letter-spacing: 0.3px;
+}
+
+/* Connectors + centre word */
+.connector line {
+  stroke: var(--orange);
+  stroke-width: 9;
+}
+.connector rect {
+  fill: var(--orange);
+}
+.magi-word {
+  fill: var(--orange);
+  font-size: 40px;
+  cursor: pointer;
+}
+
+/* Magi */
+.magus {
+  cursor: pointer;
+}
+.magus-body {
+  fill: var(--cyan);
+  transition: fill 300ms ease;
+}
+.magus--working .magus-body { animation: pulse 1.6s ease-in-out infinite; }
+.magus--waiting .magus-body { fill: var(--amber); }
+.magus--input .magus-body { fill: #f46f10; animation: pulse-input 1.1s ease-in-out infinite; }
+.magus--failed .magus-body { fill: var(--fail); animation: blink-fail 0.8s steps(1, end) infinite; }
+.magus--pass .magus-body { fill: var(--pass); }
+.magus--blocked .magus-body { fill: var(--red); }
+.magus--offline .magus-body { fill: var(--grey); }
+
+.magus-outline {
+  fill: none;
+  stroke: var(--orange);
+  stroke-width: 6;
+  stroke-linejoin: miter;
+  pointer-events: none;
+}
+
+.defrag rect {
+  transition: opacity 220ms linear;
+}
+
+/* Name plate is always transparent (user, 2026-11-10): no background behind the Magus name in any state */
+.magus-plate {
+  fill: none;
+}
+
+/* INPUT tag on the name plate: dark chip, readable on the orange pulse */
+.magus-tag rect { fill: var(--ink); stroke: var(--orange); stroke-width: 2; }
+.magus-tag text {
+  fill: var(--orange);
+  font-family: var(--font-wide);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.magus-name {
+  fill: var(--ink);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 32px;
+}
+.magus-sub {
+  fill: var(--ink);
+  font-family: var(--font-wide);
+  font-size: 11.5px;
+}
+
+/* Mobile pins over the tapped Magus */
+.pins {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  gap: 10px;
+  z-index: 2;
+}
+.pin {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1.5px solid var(--orange);
+  background: rgba(0, 0, 0, 0.85);
+  color: var(--orange);
+  cursor: pointer;
+  padding: 0;
+  animation: pin-in 160ms ease-out;
+}
+.pin svg {
+  width: 18px;
+  height: 18px;
+}
+.pin small {
+  font-family: var(--font-body);
+  font-size: 9px;
+  line-height: 1;
+}
+
+/* Vendor failure notice (2026-12-08): the cause in plain words, right under the display */
+.magi-notice {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border: 2px solid var(--fail);
+  background: var(--fail);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.magi-notice p {
+  margin: 0;
+}
+.magi-notice p + p {
+  margin-top: 4px;
+}
+
+/* Service list: hidden on desktop (the log lives inside the SVG) */
+.svc-list {
+  display: none;
+}
+
+/* Bottom fields */
+.magi-fields {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+.field {
+  display: grid;
+  grid-template-columns: 13em 1fr;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--orange);
+}
+.field input,
+.field textarea {
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--orange);
+  color: var(--orange);
+  font-family: var(--font-body);
+  font-size: 12px;
+  padding: 3px 6px;
+  outline: none;
+}
+.field input:focus,
+.field textarea:focus {
+  box-shadow: 0 0 0 1px var(--orange);
+}
+.field--priority span {
+  color: var(--select);
+  font-weight: 700;
+}
+.field--priority input {
+  border-color: var(--select);
+  box-shadow: 0 0 8px rgba(255, 138, 31, 0.6);
+}
+
+@media (max-width: 720px) {
+  /* The frame wraps only the screen; log and form sit outside it */
+  .magi-frame {
+    border: 0;
+    outline: 0;
+    padding: 0;
+  }
+  .magi-screen {
+    border: 2px solid var(--orange);
+    outline: 1px solid var(--orange-dim);
+    outline-offset: 3px;
+    padding: 4px;
+  }
+  .svc,
+  .magus-sub,
+  .magus-plate,
+  .band-gloss {
+    display: none;
+  }
+  .magus-name {
+    font-size: 36px;
+  }
+  .magus-tag {
+    transform-box: fill-box;
+    transform-origin: right bottom;
+    transform: scale(1.7);
+  }
+  .svc-list {
+    display: block;
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 10px 12px;
+    border: 1px solid var(--orange-dim);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .svc-list time {
+    opacity: 0.7;
+    font-variant-numeric: tabular-nums;
+  }
+  .svc-list .svc-agr { color: var(--orange); font-weight: 700; }
+  .svc-list .svc--ok { color: var(--orange); }
+  .svc-list .svc--warn { color: var(--yellow); }
+  .svc-list .svc--err { color: var(--red); }
+  .magi-fields {
+    margin-top: 16px;
+    gap: 12px;
+  }
+  .field {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    font-size: 14px;
+  }
+  .field input,
+  .field textarea {
+    font-size: 16px; /* ≥16px avoids iOS zoom-on-focus */
+    padding: 10px 12px;
+  }
+}
+
+@keyframes pulse {
+  0%, 100% { fill: var(--cyan); }
+  50% { fill: var(--cyan-hi); }
+}
+@keyframes pulse-input {
+  0%, 100% { fill: #e8590c; }
+  50% { fill: #ffa94d; }
+}
+@keyframes blink-line {
+  0%, 100% { stroke: #ff0a2b; }
+  50% { stroke: #5c0010; }
+}
+@keyframes blink-gloss {
+  0%, 100% { fill: #ff0a2b; }
+  50% { fill: #5c0010; }
+}
+@keyframes blink-fail {
+  0%, 100% { fill: #ff0a2b; }
+  50% { fill: #5c0010; }
+}
+@keyframes blink {
+  to { visibility: hidden; }
+}
+@keyframes flicker {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  35% { opacity: 0.2; }
+  55% { opacity: 1; }
+  70% { opacity: 0.4; }
+  100% { opacity: 1; }
+}
+@keyframes glow {
+  from { stroke-opacity: 0.7; }
+  to { stroke-opacity: 1; }
+}
+@keyframes pin-in {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .magus--working .magus-body,
+  .magus--input .magus-body,
+  .magus--failed .magus-body,
+  .band--fail line,
+  .band--fail .band-gloss,
+  .badge--busy text,
+  .svc-head.svc--err,
+  .band-kanji,
+  .band-gloss,
+  .magus-outline,
+  .pin { animation: none; }
+  .defrag rect { transition: none; }
+}
+
+/* Composer: left a 2×2 grid of square buttons (+ AUTO / STOP NEW), the field, right send above dictation; tray of attachments */
+.magi-fields { position: relative; }
+.composer {
+  --cmp-sq: 30px;
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 0;
+}
+.composer input,
+.composer textarea { flex: 1; min-width: 0; }
+/* No label: the field takes the whole width, at least as tall as the two rows of buttons beside it. */
+.field:has(.composer) { grid-template-columns: 1fr; }
+.composer textarea { min-height: calc(var(--cmp-sq) * 2 + 4px); }
+.cmp-grid {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(2, var(--cmp-sq));
+  grid-template-rows: repeat(2, var(--cmp-sq));
+  grid-template-areas: 'attach auto' 'stop new';
+  gap: 4px;
+  align-content: start;
+}
+.cmp-attach { grid-area: attach; }
+.cmp-auto { grid-area: auto; }
+.cmp-stop { grid-area: stop; }
+.cmp-new { grid-area: new; }
+.cmp-side { flex: none; display: grid; grid-template-rows: repeat(2, var(--cmp-sq)); gap: 4px; align-content: start; }
+.field--priority textarea { border-color: var(--select); box-shadow: 0 0 8px rgba(255, 138, 31, 0.6); }
+.field--priority textarea::placeholder { color: var(--select); font-weight: 700; opacity: 1; }
+/* Three lines high, fixed; further Shift+Enter lines scroll inside. */
+.field textarea { resize: none; line-height: 1.4; display: block; overflow-y: auto; }
+.cmp-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 1px solid var(--orange);
+  color: var(--orange);
+  font: 700 14px/1 var(--font-body);
+  padding: 0;
+  cursor: pointer;
+}
+/* Every composer button is the same square. */
+.cmp-btn.cmp-sq { width: var(--cmp-sq); height: var(--cmp-sq); min-width: 0; }
+.cmp-btn.cmp-send { font-size: 18px; }
+.cmp-btn:hover:not(:disabled) { background: var(--orange); color: var(--ink); }
+/* STOP: red, so it never reads as Send. Queue: cyan, the colour of what waits. */
+.cmp-btn.cmp-stop { border-color: var(--red); color: var(--red); }
+.cmp-btn.cmp-stop:hover:not(:disabled) { background: var(--red); color: #fff; }
+/* AUTO: a switch, filled when on. AUTO and NEW: words in a small square. */
+.cmp-btn.cmp-auto,
+.cmp-btn.cmp-new { font: 700 9px/1 var(--font-body); letter-spacing: 0.04em; }
+.cmp-btn.cmp-auto.is-on { background: var(--orange); color: var(--ink); }
+.cmp-btn.cmp-queue { border-color: var(--cyan); color: var(--cyan); }
+.cmp-btn.cmp-queue:hover { background: var(--cyan); color: var(--ink); }
+.cmp-btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; }
+.cmp-btn:disabled { opacity: 0.35; cursor: default; }
+.cmp-mic.is-on {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+  animation: mic-pulse 1s ease-in-out infinite;
+}
+@keyframes mic-pulse { 50% { box-shadow: 0 0 0 3px rgba(226, 56, 43, 0.35); } }
+.cmp-error { margin: 0; font: 11px var(--font-body); color: var(--red); }
+.att-tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px;
+  border: 1px dashed var(--orange-dim);
+}
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.72);
+  border: 3px dashed var(--cyan);
+  pointer-events: none;
+}
+.drop-overlay span {
+  font: 18px var(--font-wide);
+  letter-spacing: 4px;
+  color: var(--cyan);
+}
+@media (max-width: 720px) {
+  /* Touch size: every composer square is 42px. */
+  .composer { --cmp-sq: 42px; }
+  .cmp-btn { font-size: 18px; }
+  .cmp-btn.cmp-send { font-size: 22px; }
+  .cmp-btn.cmp-auto,
+  .cmp-btn.cmp-new { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cmp-mic.is-on { animation: none; }
+}

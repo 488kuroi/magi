@@ -1,0 +1,45 @@
+{
+  "jsonrpc": "2.0",
+  "id": 0,
+  "method": "session/request_permission",
+  "params": {
+    "toolCall": {
+      "toolCallId": "toolu_01J2ktQhhvNaPJbCB1ndu58r",
+      "name": "Bash",
+      "status": "pending",
+      "rawInput": {
+        "command": "touch probe.txt && ls -l probe.txt",
+        "description": "Create probe.txt and confirm it exists"
+      },
+      "title": "touch probe.txt && ls -l probe.txt",
+      "kind": "execute",
+      "content": [
+        {
+          "type": "content",
+          "content": {
+            "type": "text",
+            "text": "Create probe.txt and confirm it exists"
+          }
+        }
+      ],
+      "locations": [
+        {
+          "path": "/private/tmp/claude-501/-Users-you-MAGI/00000000-0000-4000-8000-000000000000/scratchpad/acp-claude-1795472543245/home/worktree/probe.txt"
+        }
+      ]
+    },
+    "options": [
+      {
+        "optionId": "allow-once",
+        "name": "Yes",
+        "kind": "allow_once"
+      },
+      {
+        "optionId": "reject",
+        "name": "No",
+        "kind": "reject_once"
+      }
+    ],
+    "sessionId": "4e640bbc-31bb-4c68-aec2-51027c4ede07"
+  }
+}

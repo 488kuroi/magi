@@ -1,0 +1,128 @@
+# MAGI in Docker. Settings: docker/.env (copy .env.example). See docker/README.md.
+#   docker compose -f docker/compose.yaml up -d --build                      start
+#   docker compose -f docker/compose.yaml --profile check run --rm check     the container check list
+# Keep `ports:` entries in list form: check.sh reads them.
+name: magi
+
+x-magi-build: &magi-build
+  context: ..
+  dockerfile: docker/Dockerfile
+  args:
+    MAGI_UID: ${MAGI_UID:-1000}
+    MAGI_GID: ${MAGI_GID:-1000}
+
+x-magi-env: &magi-env
+  MAGI_DATA_DIR: /data
+  MAGI_LISTEN_HOST: 0.0.0.0
+  MAGI_DATABASE_PASSWORD_FILE: /run/magi-secrets/pg-password
+  MAGI_KEYS_DIR: /srv/magi-host/keys
+  MAGI_SHARE_DIR: /srv/magi-host/share
+  # The Project: a folder inside the share, relative to it (docker/.env). Empty: the sample Project in /data (server/src/config.ts).
+  MAGI_PROJECT_FOLDER: ${MAGI_PROJECT_FOLDER:-}
+  # Every agent process starts as its Magus's user through sudo + magi-launch (server/src/agents/launch.ts).
+  MAGI_LAUNCHER: sudo
+  MAGI_UID: ${MAGI_UID:-1000}
+  MAGI_GID: ${MAGI_GID:-1000}
+  # The service port pool (docker/.env), published below on 127.0.0.1 only. Empty: no pool, the feature is off.
+  MAGI_SERVICE_PORTS: ${MAGI_SERVICE_PORTS-5180-5189}
+  # The host name in the services' text addresses (the web card uses the page's own host name).
+  MAGI_SERVICE_HOST: ${MAGI_SERVICE_HOST:-127.0.0.1}
+  # The Magi's /mcp, on 127.0.0.1 inside the container only (D-08): never published below. Change it only if the pool holds it.
+  MAGI_MCP_PORT: ${MAGI_MCP_PORT:-5176}
+  # The web page's host-side port (docker/.env MAGI_PORT; inside the container the server always listens on 5175): the entrypoint
+  # closes it to the Magi too (D-08, review I-1), since host.docker.internal forwards it back here. Never read as MAGI_PORT.
+  MAGI_PUBLISHED_PORT: ${MAGI_PORT:-5175}
+
+services:
+  # One-shot: creates the Postgres password file if the volume has none (and refuses if pg-data already holds a database).
+  init:
+    image: magi:local
+    build: *magi-build
+    command: ["init"]
+    network_mode: none
+    volumes:
+      - magi-secrets:/run/magi-secrets
+      - pg-data:/pg-data:ro
+
+  # MAGI's database: on the internal network only, never published on the host.
+  postgres:
+    image: postgres:17-bookworm
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    # The password file is magi's (600): root copies it for the postgres user before the image's own entrypoint.
+    entrypoint: ["sh", "-c", "install -o postgres -g postgres -m 400 /run/magi-secrets/pg-password /run/postgres-password && exec docker-entrypoint.sh postgres"]
+    environment:
+      POSTGRES_USER: magi
+      POSTGRES_DB: magi
+      POSTGRES_PASSWORD_FILE: /run/postgres-password
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - magi-secrets:/run/magi-secrets:ro
+    networks: [db]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "magi", "-d", "magi"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  magi:
+    image: magi:local
+    build: *magi-build
+    init: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      <<: *magi-env
+      # The first password (docker/.env), for the `magi` service only: the check service never gets it. The server takes it out of its
+      # own environment at start (server/src/config.ts takeInitialPassword), so nothing it starts inherits it.
+      MAGI_INITIAL_PASSWORD: ${MAGI_INITIAL_PASSWORD:-}
+    # D-08: the entrypoint (root, before it drops to magi) closes the web port to the Magi with iptables owner rules; the server never
+    # holds this capability. Without it (or on a kernel without the owner match) MAGI still starts and says so in its log.
+    cap_add: [NET_ADMIN]
+    # Never add MAGI_MCP_PORT here: /mcp is for the Magi inside the container only.
+    ports:
+      - "127.0.0.1:${MAGI_PORT:-5175}:5175"
+      # The service pool: host port = container port. Docker cannot add a port to a running container, so the whole pool is
+      # published at start; to change it, edit docker/.env and recreate the container (`up -d`).
+      - "127.0.0.1:${MAGI_SERVICE_PORTS:-5180-5189}:${MAGI_SERVICE_PORTS:-5180-5189}"
+    volumes:
+      - magi-data:/data
+      - magi-secrets:/run/magi-secrets
+      - ${MAGI_SHARE_DIR:?set MAGI_SHARE_DIR in docker/.env}:/srv/magi-host/share
+      - ${MAGI_KEYS_DIR:?set MAGI_KEYS_DIR in docker/.env}:/srv/magi-host/keys:ro
+    networks: [db, outside]
+    restart: unless-stopped
+
+  # The container check list (check.sh), on the same image and volumes as magi.
+  check:
+    image: magi:local
+    build: *magi-build
+    profiles: [check]
+    init: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    entrypoint: ["bash", "/usr/local/lib/magi/check.sh"]
+    environment: *magi-env
+    volumes:
+      - magi-data:/data
+      - magi-secrets:/run/magi-secrets
+      - ${MAGI_SHARE_DIR:?set MAGI_SHARE_DIR in docker/.env}:/srv/magi-host/share
+      - ${MAGI_KEYS_DIR:?set MAGI_KEYS_DIR in docker/.env}:/srv/magi-host/keys:ro
+      - pg-data:/pg-data:ro
+      # This folder, read-only: check.sh reads compose.yaml and any override file compose would add by itself.
+      - ./:/opt/magi/compose:ro
+    networks: [db, outside]
+
+networks:
+  db:
+    internal: true
+  outside: {}
+
+volumes:
+  magi-data:
+  magi-secrets:
+  pg-data:

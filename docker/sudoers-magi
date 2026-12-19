@@ -1,0 +1,13 @@
+# /etc/sudoers.d/magi (root, 440). MAGI may start an agent as a Magus user through magi-launch, and kill that user's processes with
+# magi-reap (no argument: the empty "" allows none), and nothing else.
+# SETENV lets MAGI pass exactly the variables it names with --preserve-env (the agent's key among them); the reap gets none. No password.
+magi ALL=(melchior,balthasar,casper) NOPASSWD:SETENV: /usr/local/bin/magi-launch, NOSETENV: /usr/local/bin/magi-reap ""
+# Installs (Task 6, spec §9): MAGI runs npm, uv, tar or unzip as installer through magi-install, in a staging folder, never with a key,
+# and ends what an install left running with magi-reap (no argument). Nothing else as installer (no magi-launch: review I3).
+magi ALL=(installer) NOPASSWD:SETENV: /usr/local/bin/magi-install, NOSETENV: /usr/local/bin/magi-reap ""
+# Merged services (spec 2026-12-04-reachable-services §5, §8): MAGI prepares, runs, stops and removes a service as runner through
+# magi-serve, which passes the command only HOST, PORT, MAGI_SERVICE_COMMAND, HOME, PATH and LANG; magi-reap ends what runner left.
+magi ALL=(runner) NOPASSWD:SETENV: /usr/local/bin/magi-serve, NOSETENV: /usr/local/bin/magi-reap ""
+# The Synthesizer (spec 2026-12-09-synthesizer-any-agent): MAGI starts its agent as synth through magi-launch, with exactly the variables
+# it names (that agent's key among them), and ends what it left with magi-reap (no argument). Nothing else as synth.
+magi ALL=(synth) NOPASSWD:SETENV: /usr/local/bin/magi-launch, NOSETENV: /usr/local/bin/magi-reap ""

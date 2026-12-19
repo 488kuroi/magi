@@ -1,0 +1,20 @@
+#!/bin/bash -p
+# magi-reap (root-owned, 755): kills every process of the calling Magus user (ruling 6). `magi` runs it through sudo as melchior,
+# balthasar or casper, with no argument (sudoers-magi); MAGI calls it after each of that Magus's agents ends and at its own start, so a
+# tool subprocess an agent started (key in its environment) never outlives the agent, nor a MAGI that was killed.
+# It runs as the Magus, so the kernel lets `kill -1` reach only processes with that user's real or saved uid: never root's, magi's
+# or another Magus's. As root `kill -1` would hit every process, so any user but a Magus is refused. Like magi-launch it trusts
+# nothing of the caller's environment: `bash -p`, absolute paths, BASH_ENV/ENV dropped.
+unset BASH_ENV ENV
+set -u
+me=$(/usr/bin/id -un)
+# installer too (task-6-review I1): MAGI reaps it after each install command, before it copies or removes the staging folder.
+# runner too (reachable services, sudoers-magi): what a merged service left running. synth too: what a Synthesizer session left
+# (spec 2026-12-09-synthesizer-any-agent).
+case "$me" in melchior|balthasar|casper|installer|runner|synth) ;; *) echo "reap: refused for $me" >&2; exit 2;; esac
+[ $# -eq 0 ] || { echo 'reap: takes no argument' >&2; exit 2; }
+# kill(-1) signals every process this user may signal except this shell itself, and fails once there is none: repeat until then, so a
+# process forked while the signal went round is caught by the next round.
+i=0
+while [ $i -lt 50 ] && kill -s KILL -- -1 2>/dev/null; do i=$((i + 1)); done
+exit 0

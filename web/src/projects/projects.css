@@ -1,0 +1,51 @@
+/* The Projects page (ProjectsPage.tsx; layout kept from the ticket 16 prototype). */
+.pj-page { max-width: 1100px; margin: 0 auto; padding: 28px 24px 96px; color: #ddd; display: grid; gap: 16px; align-content: start; }
+.pj-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; border-bottom: 2px solid var(--green); padding-bottom: 12px; }
+.pj-head h1 { margin: 0; font: 700 22px var(--font-wide); letter-spacing: 2px; color: var(--orange); text-transform: uppercase; }
+.pj-card { border: 1px solid #2a2a2a; background: #0b0b0b; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.pj-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.pj-card h2 { margin: 0; font: 700 18px var(--font-body); color: #fff; }
+.pj-card p { margin: 0; }
+.pj-now { margin-left: auto; font-size: 12px; color: var(--cyan); }
+.pj-sub { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.pj-sub h3,
+.pj-others-title { margin: 0; font: 12px var(--font-wide); letter-spacing: 1.5px; color: var(--orange); text-transform: uppercase; }
+.pj-sub .pj-btn { margin-left: auto; }
+.pj-others-title { margin-bottom: 8px; }
+.pj-folder { font: 12px ui-monospace, Menlo, monospace; color: #9a9a9a; overflow-wrap: anywhere; }
+.pj-dim { color: #8a8a8a; font-size: 13px; margin: 0 0 8px; }
+.pj-kind { font: 700 9px var(--font-wide); letter-spacing: 1px; padding: 1px 5px; border: 1px solid currentColor; white-space: nowrap; }
+.pj-kind--git { color: var(--cyan); }
+.pj-kind--folder { color: #bbb; }
+.pj-kind--unknown { color: #777; border-style: dashed; }
+.pj-convs,
+.pj-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.pj-conv { display: flex; align-items: baseline; gap: 10px; width: 100%; text-align: left; font: 13px var(--font-body); color: #ddd; background: #111; border: 1px solid #222; padding: 7px 9px; cursor: pointer; }
+.pj-conv:hover { border-color: var(--orange-dim); }
+.pj-conv-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pj-when { margin: 0 0 0 auto; font-size: 12px; white-space: nowrap; }
+.pj-empty { padding: 4px 0; }
+.pj-row { display: grid; gap: 3px; background: #111; border: 1px solid #222; padding: 8px 10px; }
+.pj-row-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pj-row-top b { color: #fff; }
+.pj-count { margin: 0 0 0 auto; font-size: 12px; }
+.pj-error { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--red); font-size: 13px; margin: 0; }
+.pj-btn { font: 600 12px var(--font-body); letter-spacing: 0.5px; color: #ddd; background: transparent; border: 1px solid #444; padding: 6px 12px; min-height: 30px; cursor: pointer; white-space: nowrap; }
+.pj-btn:hover:not(:disabled) { border-color: var(--orange); color: var(--orange); }
+.pj-btn:disabled { opacity: 0.4; cursor: default; }
+.pj-btn--primary { color: var(--ink); background: var(--orange); border-color: var(--orange); }
+.pj-btn--primary:hover:not(:disabled) { color: var(--ink); background: #ffa24d; }
+
+@media (max-width: 720px) {
+  .pj-page { padding: 16px 16px 96px; }
+  .pj-btn,
+  .pj-conv { min-height: 40px; }
+  .pj-now { margin-left: 0; width: 100%; }
+}
+
+.pj-pick { display: flex; align-items: center; gap: 10px; }
+.pj-field { display: grid; gap: 4px; font-size: 12px; color: #9a9a9a; }
+.pj-field input,
+.pj-sub select { font: 13px var(--font-body); color: #ddd; background: #111; border: 1px solid #333; padding: 6px 8px; min-height: 30px; }
+.pj-sub select { margin-left: auto; }
+.pj-sub select + .pj-btn { margin-left: 0; }
