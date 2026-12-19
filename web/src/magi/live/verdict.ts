@@ -92,3 +92,14 @@ export function partialLabel(partial: string): string {
 export function shownStatus(status: MagusStatus, operation: Operation | null): MagusStatus {
   return status === 'pass' && operation === 'vote-failed' ? 'unmerged' : status
 }
+
+/**
+ * What a Magus at rest shows: its vote's outcome when it is idle or offline (STANDBY would hide PASS/BLOCKED after a restart), and
+ * (2026-12-19, Conversation b17ff480) a FAILED outcome also over "waiting": a stopped turn leaves the Magi waiting, and the panels
+ * stayed yellow with DELIBERATION on top although the verdict named them failed. A working Magus keeps working.
+ */
+export function restStatus(status: MagusStatus, outcome: 'pass' | 'blocked' | 'failed' | undefined): MagusStatus {
+  if (!outcome) return status
+  if (status === 'idle' || status === 'offline') return outcome
+  return status === 'waiting' && outcome === 'failed' ? 'failed' : status
+}

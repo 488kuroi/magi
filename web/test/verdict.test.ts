@@ -1,7 +1,7 @@
 // Run with: node --test web/test/*.test.ts
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { agreementFigure, failedMagiOf, operationOf, partialLabel, partialOf, verdictText } from '../src/magi/live/verdict.ts'
+import { agreementFigure, failedMagiOf, operationOf, partialLabel, partialOf, restStatus, verdictText } from '../src/magi/live/verdict.ts'
 
 const QUOTA = 'failed: error_during_execution · You exceeded your current quota'
 
@@ -109,4 +109,16 @@ test('a retried merge that was published: MERGED, an approved operation, no vote
   const e = { type: 'verdict', ok: true, objectors: [], retried: true }
   assert.equal(verdictText(e, {}), 'MERGED · the merge was retried and published (the reply was not voted again)')
   assert.equal(operationOf(e), 'approved')
+})
+
+// 2026-12-19, Conversation b17ff480: the three Magi were stopped; the verdict named them failed, but the server leaves them
+// "waiting", and the panels stayed yellow (WAITING) with DELIBERATION on top. A failed outcome shows over waiting and idle.
+test('restStatus: a Magus the verdict named failed shows FAILED even while still waiting; a working one keeps working', () => {
+  assert.equal(restStatus('waiting', 'failed'), 'failed')
+  assert.equal(restStatus('idle', 'failed'), 'failed')
+  assert.equal(restStatus('idle', 'pass'), 'pass')
+  assert.equal(restStatus('waiting', 'pass'), 'waiting')
+  assert.equal(restStatus('working', 'failed'), 'working')
+  assert.equal(restStatus('waiting', undefined), 'waiting')
+  assert.equal(restStatus('offline', 'blocked'), 'blocked')
 })

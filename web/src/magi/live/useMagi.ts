@@ -13,7 +13,7 @@ import { autoFrom } from './autoState'
 import type { FileScope } from '../fileScope'
 import { mergeLine, mergeOnly } from './mergeLine'
 import { agentLabel, UNKNOWN_AGENT, type AgentLabel } from './agentLabel'
-import { failedMagiOf, operationOf, partialOf, shownStatus, verdictText } from './verdict'
+import { failedMagiOf, operationOf, partialOf, restStatus, shownStatus, verdictText } from './verdict'
 import { groupNotices, synthFailure } from './vendorNotice'
 import { cardOf } from './approvalCard'
 import { canRetryMerge, noRetry, retryAfter, type RetryState } from './retryMerge'
@@ -443,7 +443,7 @@ export function useMagi(enabled: boolean) {
     ...s.agent[v.id],
     // A Magus at rest after a vote shows that vote's outcome (STANDBY would hide PASS/BLOCKED after a restart).
     // In a failed turn a PASS shows NOT MERGED (verdict.ts shownStatus).
-    status: shownStatus(!connected ? 'offline' : (s.status[v.id] === 'idle' || s.status[v.id] === 'offline') && s.outcome[v.id] ? s.outcome[v.id]! : s.status[v.id], s.verdict?.operation ?? null),
+    status: shownStatus(!connected ? 'offline' : restStatus(s.status[v.id], s.outcome[v.id]), s.verdict?.operation ?? null),
     tokens: s.ctx[v.id],
     contextUsed: s.ctx[v.id] === null ? null : s.ctx[v.id]! / s.window[v.id],
     lastCheckpoint: null,
