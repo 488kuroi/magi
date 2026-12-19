@@ -17,7 +17,7 @@ import { failedMagiOf, operationOf, partialOf, shownStatus, verdictText } from '
 import { groupNotices, synthFailure } from './vendorNotice'
 import { cardOf } from './approvalCard'
 import { canRetryMerge, noRetry, retryAfter, type RetryState } from './retryMerge'
-import { addCost, startFailed, started, unsentNotice } from './liveState'
+import { addCost, doneLine, hiddenSystemLine, retryReset, startFailed, started, unsentNotice } from './liveState'
 import { createServicesSync, type Service, type ServiceOp, type ServiceState } from './services'
 import { createFolderSync, refreshesFolder, type ApplyResult, type FolderView } from './folderApply'
 import type { MagusId, MagusStatus, MagusView, Operation, ServiceMessage } from '../types'
@@ -130,7 +130,7 @@ function apply(s: State, e: LiveEvent): State {
   const next = applyOne(s, e)
   const retry = retryAfter(s.retry, e)
   // A retried merge starts over what the failed turn left on the display: the failure notices, the FAILED verdict and its marks.
-  const fresh = e.type === 'merge-retry' ? { verdict: null, outcome: {}, partial: null, failures: [], agreement: {} } : {}
+  const fresh = e.type === 'merge-retry' ? retryReset() : {}
   return retry === s.retry && e.type !== 'merge-retry' ? next : { ...next, ...fresh, retry }
 }
 
@@ -151,6 +151,7 @@ function applyOne(s: State, e: LiveEvent): State {
       const text = String(e.text)
       // The notice names the Synthesizer's agent (spec 2026-12-09-synthesizer-any-agent).
       const synth = synthFailure(text)
+      if (hiddenSystemLine(text)) return s
       return { ...s, entries: [...s.entries, { kind: 'system', text }], failures: synth ? addFailure(s.failures, synth) : s.failures, ticket: ticketOfEvent(e) ?? s.ticket }
     }
     // A Magus that could not start (server S-05): one line per Magus, gone once it starts (its `agent` event).
@@ -245,7 +246,7 @@ function applyOne(s: State, e: LiveEvent): State {
         ...s,
         cost: addCost(s.cost, m, Number(e.cost)),
         window: { ...s.window, [m]: Number(e.contextWindow) || s.window[m] },
-        log: log(t('magi.log.done', { name: up(m), cost: `$${Number(e.cost).toFixed(3)}` }), e.ok ? 'ok' : 'warn'),
+        log: log(doneLine(up(m), Number(e.cost)), e.ok ? 'ok' : 'warn'),
       }
     case 'approval': {
       const r: ApprovalRequest = cardOf(e)

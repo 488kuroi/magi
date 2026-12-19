@@ -108,6 +108,7 @@ export const magi = {
   'magi.log.replyReady': 'MAGI REPLY READY',
   'magi.log.failed': '{name} FAILED',
   'magi.log.done': '{name} DONE · {cost}',
+  'magi.log.doneNoCost': '{name} DONE',
   'magi.log.approvalNeeded': 'APPROVAL NEEDED: {name}',
   'magi.log.approval.approved': 'APPROVAL APPROVED',
   'magi.log.approval.denied': 'APPROVAL DENIED',

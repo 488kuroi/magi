@@ -66,6 +66,16 @@ describe('merge rules', () => {
     expect(parseImprovements('I kept {a, b} and the object { x: 1 }. Done.\n```json\n{"improvements":[{"from":"casper","what":"x","status":"applied","why":""}]}\n```')).toEqual([{ from: 'casper', what: 'x', status: 'applied', why: '' }])
   })
 
+  // 2026-12-19, Conversation 761d0a5a seq 92: the ask says an improvement the version already has "counts as applied, with
+  // "already present" as why"; BALTHASAR put "already present" in status, and the whole list was refused (merge failed).
+  test('parseImprovements: "already present" as status counts as applied, with "already present" as why', () => {
+    expect(parseImprovements('{"improvements":[{"from":"MELCHIOR","what":"x","status":"already present","why":"it has it"},{"from":"CASPER","what":"y","status":"Already Present"}]}')).toEqual([
+      { from: 'melchior', what: 'x', status: 'applied', why: 'it has it' },
+      { from: 'casper', what: 'y', status: 'applied', why: 'already present' },
+    ])
+    expect(parseImprovements('{"improvements":[{"from":"casper","what":"x","status":"maybe","why":"?"}]}')).toBeNull()
+  })
+
   test('cutDiff leaves a short diff alone and names its files', () => {
     expect(cutDiff('short', 'abc123', 1000)).toBe('short')
     const d = `${fileDiff('src/a.ts', 10)}\n${fileDiff('src/b.ts', 10)}`

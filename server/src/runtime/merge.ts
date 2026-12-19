@@ -221,10 +221,14 @@ export function parseImprovements(text: unknown): Improvement[] | null {
   if (!Array.isArray(list)) return null
   const out: Improvement[] = []
   for (const x of list) {
-    const why = String(x?.why ?? '').trim()
     const from = String(x?.from ?? '').toLowerCase()
-    if (!isId(from) || (x.status !== 'applied' && x.status !== 'rejected') || (x.status === 'rejected' && !why)) return null
-    out.push({ from, what: String(x.what ?? ''), status: x.status, why })
+    // 2026-12-19: the ask says an improvement the version already has "counts as applied, with "already present" as why"; a Magus
+    // that writes "already present" as the status means the same (Conversation 761d0a5a: the whole list was refused for it).
+    const present = String(x?.status ?? '').trim().toLowerCase() === 'already present'
+    const status = present ? 'applied' : x?.status
+    const why = String(x?.why ?? '').trim() || (present ? 'already present' : '')
+    if (!isId(from) || (status !== 'applied' && status !== 'rejected') || (status === 'rejected' && !why)) return null
+    out.push({ from, what: String(x.what ?? ''), status, why })
   }
   return out
 }

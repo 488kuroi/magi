@@ -1,5 +1,5 @@
 // Small pieces of the console state useMagi rebuilds from the event replay (kept here so they can be tested without React).
-import { tn } from '../../i18n/index.ts'
+import { t, tn } from '../../i18n/index.ts'
 import type { ConsoleEntry } from '../consoleMock'
 import type { MagusId } from '../types'
 
@@ -20,3 +20,16 @@ export function started(entries: ConsoleEntry[], m: MagusId): ConsoleEntry[] {
 
 /** Files uploaded before a later upload or the message itself failed (W-16): saved in the Conversation, never sent. */
 export const unsentNotice = (n: number) => tn('magi.unsent', n)
+
+/** 2026-12-19 (user): the server's "<who> cost not available" lines are not shown; an agent that reports no price shows no cost label. */
+export const hiddenSystemLine = (text: string) => / cost not available$/.test(text)
+
+/** The DONE line of the SYS log: the cost only when the agent reported one (Codex reports 0). */
+export const doneLine = (name: string, cost: number) =>
+  cost > 0 ? t('magi.log.done', { name, cost: `$${cost.toFixed(3)}` }) : t('magi.log.doneNoCost', { name })
+
+/**
+ * What a retried merge starts over (spec 2026-12-18 retry merge): the failed turn's notices, FAILED verdict and marks, and (update
+ * 2026-12-19) its service log, whose error line kept SYS at ERR after a retry that succeeded.
+ */
+export const retryReset = () => ({ verdict: null, outcome: {}, partial: null, failures: [] as { who: string; text: string }[], agreement: {}, log: [] as never[] })

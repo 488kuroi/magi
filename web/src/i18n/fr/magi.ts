@@ -110,6 +110,7 @@ export const magi: Record<keyof typeof en, string> = {
   'magi.log.replyReady': 'RÉPONSE MAGI PRÊTE',
   'magi.log.failed': '{name} : ÉCHEC',
   'magi.log.done': '{name} TERMINÉ · {cost}',
+  'magi.log.doneNoCost': '{name} TERMINÉ',
   'magi.log.approvalNeeded': 'APPROBATION REQUISE : {name}',
   'magi.log.approval.approved': 'APPROBATION ACCORDÉE',
   'magi.log.approval.denied': 'APPROBATION REFUSÉE',
